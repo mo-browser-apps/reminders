@@ -18,8 +18,8 @@ import { UPDATES_ENABLED } from './updates';
  *
  * File (New Task, New List, Remove Sample Data…), Edit (with Find), View (sidebar, details, the
  * smart lists, Show Completed, Sort By, zoom), Task (completion, subtasks, indentation, order,
- * due date, priority, delete) and Window (on macOS it replaces MōBrowser's default,
- * browser-flavored menu). Appearance lives in Settings → General.
+ * due date, priority, delete), Window and Help (Send Feedback…). On macOS it replaces MōBrowser's
+ * default, browser-flavored menu. Appearance lives in Settings → General.
  *
  * Commands the renderer performs start disabled, choosing one calls `dispatch`, which streams its
  * id to the renderer over MenuService (src/main/index.ts), and `update()` enables, labels and
@@ -109,6 +109,8 @@ export function installAppMenu(win: BrowserWindow, dispatch: MenuDispatch): AppM
   const dueNone = command(Command.COMMAND_DUE_NONE, 'Remove Due Date');
   const priorities = PRIORITIES.map(([id, priority, label]) => ({ priority, item: check(id, label) }));
   const deleteTask = command(Command.COMMAND_DELETE_TASK, 'Delete Task');
+  // Help: opens the renderer's feedback form.
+  const sendFeedback = command(Command.COMMAND_SEND_FEEDBACK, 'Send Feedback…');
 
   const fileMenu = new MenuWithRole({
     role: 'fileMenu',
@@ -163,9 +165,12 @@ export function installAppMenu(win: BrowserWindow, dispatch: MenuDispatch): AppM
   });
 
   if (isMac) {
-    app.setMenu(new Menu({ items: [macAppMenu(about, settings), fileMenu, editMenu, viewMenu, taskMenu, windowMenu()] }));
+    const macHelpMenu = new MenuWithRole({ role: 'helpMenu', items: [sendFeedback] });
+    app.setMenu(
+      new Menu({ items: [macAppMenu(about, settings), fileMenu, editMenu, viewMenu, taskMenu, windowMenu(), macHelpMenu] }),
+    );
   } else {
-    win.setMenu(new Menu({ items: [fileMenu, editMenu, viewMenu, taskMenu, helpMenu(about)] }));
+    win.setMenu(new Menu({ items: [fileMenu, editMenu, viewMenu, taskMenu, helpMenu(sendFeedback, about)] }));
   }
 
   return {
@@ -203,6 +208,7 @@ export function installAppMenu(win: BrowserWindow, dispatch: MenuDispatch): AppM
         item.setChecked(state.taskTarget && state.taskPriority === priority);
       }
       deleteTask.setEnabled(task);
+      sendFeedback.setEnabled(live);
     },
   };
 }
@@ -239,9 +245,12 @@ function appViewItems(): MenuOptions['items'] {
   return items;
 }
 
-/** Windows and Linux have no app menu, so About (and Check for Updates) live in Help. */
-function helpMenu(about: MenuItem): Menu {
-  return new Menu({ label: 'Help', items: [...(UPDATES_ENABLED ? ['checkForUpdates' as const, 'separator' as const] : []), about] });
+/** Windows and Linux have no app menu, so About (and Check for Updates) live in Help there. */
+function helpMenu(sendFeedback: MenuItem, about: MenuItem): Menu {
+  return new Menu({
+    label: 'Help',
+    items: [sendFeedback, ...(UPDATES_ENABLED ? ['checkForUpdates' as const] : []), 'separator', about],
+  });
 }
 
 function windowMenu(): MenuWithRole {

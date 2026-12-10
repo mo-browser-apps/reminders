@@ -125,6 +125,7 @@ export function AppCommands(props: {
   onSetDue: (id: string, day: string) => void
   onSetPriority: (id: string, priority: Priority) => void
   onDelete: (id: string) => void
+  onSendFeedback: () => void
   /** Moves the selection one row down (1) or up (-1) and focuses it. */
   onSelectNext: (delta: -1 | 1) => void
 }) {
@@ -210,6 +211,9 @@ export function AppCommands(props: {
         break
       case Command.COMMAND_DELETE_TASK:
         if (task) props.onDelete(task.id)
+        break
+      case Command.COMMAND_SEND_FEEDBACK:
+        props.onSendFeedback()
         break
       default:
         break

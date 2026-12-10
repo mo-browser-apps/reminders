@@ -3,6 +3,7 @@ import { useDefaultLayout } from "react-resizable-panels"
 import { PanelLeftIcon, PanelRightIcon, PlusIcon } from "lucide-react"
 import { toast } from "sonner"
 
+import { FeedbackDialog } from "@/components/feedback/feedback-dialog"
 import { AppCommands } from "@/components/home/app-commands"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
@@ -188,6 +189,7 @@ export function HomeApp() {
   const [focusRequest, setFocusRequest] = React.useState<{ id: string; seq: number } | null>(null)
   const [renamingListId, setRenamingListId] = React.useState<string | null>(null)
   const [confirm, setConfirm] = React.useState<Confirm | null>(null)
+  const [feedbackOpen, setFeedbackOpen] = React.useState(false)
   const [pickDate, setPickDate] = React.useState(false)
   const searchRef = React.useRef<HTMLInputElement>(null)
   const addInputRef = React.useRef<HTMLInputElement>(null)
@@ -818,6 +820,8 @@ export function HomeApp() {
           }}
         />
 
+        <FeedbackDialog open={feedbackOpen} onOpenChange={setFeedbackOpen} />
+
         <AppCommands
           ready={!!view}
           view={view}
@@ -846,6 +850,7 @@ export function HomeApp() {
           onSetDue={(id, day) => actions.setDue(id, day)}
           onSetPriority={(id, priority) => actions.setPriority(id, priority)}
           onDelete={(id) => actions.delete(id)}
+          onSendFeedback={() => setFeedbackOpen(true)}
           onSelectNext={(delta) => {
             const order = viewTaskIds(view).filter((id) => document.getElementById(`task-${id}`))
             if (order.length === 0) return

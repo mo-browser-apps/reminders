@@ -41,6 +41,8 @@ enum Command {
   COMMAND_PRIORITY_NORMAL = 27;
   COMMAND_PRIORITY_LOW = 28;
   COMMAND_DELETE_TASK = 29;
+  // Help
+  COMMAND_SEND_FEEDBACK = 30;
 }
 
 // A command chosen from the application menu (or its keyboard shortcut).
