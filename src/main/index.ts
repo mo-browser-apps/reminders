@@ -2,6 +2,7 @@ import { app, BrowserWindow, ipc } from '@mobrowser/api';
 import { OpenSettingsRequest } from './gen/app';
 import { AppServiceDescriptor, MenuServiceDescriptor, ReminderServiceDescriptor } from './gen/ipc_service';
 import type { MenuCommand } from './gen/menu';
+import { registerFeedbackService } from './feedback';
 import { installAppMenu } from './menu';
 import { guardNavigation } from './navigation';
 import * as store from './reminders/store';
@@ -86,6 +87,7 @@ if (checkForUpdatesAutomatically()) {
 }
 
 // Handle the IPC calls from the renderer process.
+registerFeedbackService(win)
 registerSettingsService()
 
 // MenuService's unary methods; OnCommand is owned by `menuService` above.
